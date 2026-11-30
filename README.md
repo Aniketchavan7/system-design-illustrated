@@ -30,7 +30,7 @@ You don't need a computer-science degree. If a module uses a word before explain
 | 📚 **[45 modules](#-master-syllabus)** | Each one goes analogy → picture → worked numbers → trade-offs → interview questions → self-check. |
 | 🐍 **Runnable demos** | Every module has a zero-dependency `demo.py`. Run `python demo.py` in any module folder. |
 | 🗂️ **[Flashcards](https://aniketchavan7.github.io/system-design-illustrated/flashcards.html)** | All 45 modules as review cards in the browser. |
-| 📐 **References** | [Back-of-the-envelope cheat sheet](./CHEATSHEET.md) · [Decision flowcharts](./DECISION_FLOWCHARTS.md) · [`calculate.py`](./calculate.py) capacity calculator |
+| 📐 **References** | [Interview blueprint](./INTERVIEW_BLUEPRINT.md) · [Back-of-the-envelope cheat sheet](./CHEATSHEET.md) · [Decision flowcharts](./DECISION_FLOWCHARTS.md) · [`calculate.py`](./calculate.py) capacity calculator |
 | 🧪 **Practice** | [Timed mock interviews and rubrics](./STUDY_GUIDE.md#timed-mock-interviews) · [Event-driven order processing lab](./labs/order-processing/) · [Multi-region recovery](./advanced/multi-region-recovery.md) · [Auth](./advanced/authentication-and-authorization.md) |
 
 ## Where to start
