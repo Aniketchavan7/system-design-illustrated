@@ -97,4 +97,4 @@ You pass senior-level bars cleanly when you volunteer what happens when things b
 
 ---
 
-**Next step:** Open the interactive [Interview Coach & Prompt Walkthrough](./docs/learn/interview-prep.html), practice the [Top 12 Must-Know Flashcards](./docs/flashcards.html), or keep exact math formulas handy in the [Cheat Sheet](./CHEATSHEET.md).
+**Next step:** Open the interactive [Capstone Interview Scenarios](./docs/learn/capstone.html), browse the [Guided Study Plan](./docs/guides/study-guide.html), practice the [Top 12 Must-Know Flashcards](./docs/flashcards.html), or keep exact math formulas handy in the [Cheat Sheet](./CHEATSHEET.md).
