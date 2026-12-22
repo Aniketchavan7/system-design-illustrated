@@ -69,7 +69,7 @@
 </ol>
 <hr />
 <h2 id="2-netflix-keystone-real-time-event-streaming-pipeline">2. Netflix: Keystone Real-Time Event Streaming Pipeline</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>Netflix's streaming infrastructure relies on <strong>Keystone</strong>, a real-time event streaming pipeline processing over <strong>1.5 Trillion events per day</strong> (tens of petabytes daily), supporting telemetry, user interaction analytics, and personalized recommendation updates.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart TD
     ClientApp[&quot;Netflix Client (TV / Phone / Web)&quot;] --&gt; Zuul[&quot;Netflix Zuul 2 Gateway&quot;]
@@ -82,7 +82,7 @@
     
     TimeWindows --&gt; Elasticsearch[(&quot;Elasticsearch (Real-Time Dashboards)&quot;)]
     TimeWindows --&gt; IcebergWarehouse[(&quot;Apache Iceberg / S3 Data Lake&quot;)]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Apache Flink Stream Aggregation</strong>:
 <ul>

@@ -698,6 +698,8 @@ main {
 }
 
 /* Card Footer Links */
+.card-footer[hidden], #save-notice:empty { display: none; }
+
 .card-footer {
   margin-top: auto;
   padding-top: 1.1rem;

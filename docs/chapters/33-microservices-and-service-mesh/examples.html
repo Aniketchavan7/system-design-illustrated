@@ -69,7 +69,7 @@
 </ol>
 <hr />
 <h2 id="2-google-the-birth-of-envoy-grpc-and-istio-service-mesh">2. Google: The Birth of Envoy, gRPC, and Istio Service Mesh</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>Inside Google, tens of thousands of microservices run on Google's internal container orchestrator (<strong>Borg</strong>, the predecessor of Kubernetes). Google communicates almost exclusively via <strong>Stubby</strong> (the internal precursor to <strong>gRPC</strong>). To standardize traffic across external cloud customers, Google co-created <strong>Istio</strong> on top of Lyft's <strong>Envoy Proxy</strong>.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart TD
     subgraph KubernetesCluster[&quot;Google Kubernetes Engine (GKE) Cluster&quot;]
@@ -96,7 +96,7 @@
     Pilot -.-&gt;|&quot;Stream Route Tables (xDS)&quot;| EnvoyB
     CA -.-&gt;|&quot;Rotate x509 Certs Every 24h&quot;| EnvoyA
     CA -.-&gt;|&quot;Rotate x509 Certs Every 24h&quot;| EnvoyB</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Envoy Proxy Data Plane</strong>:
 <ul>

@@ -62,7 +62,7 @@
 </ol>
 <hr />
 <h2 id="2-netflix-live-events-ticketing--global-production-studio-facility-booking">2. Netflix: Live Events Ticketing &amp; Global Production Studio Facility Booking</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>Beyond video streaming, Netflix operates physical production studios worldwide (studios, soundstages, specialized camera equipment) and broadcasts live interactive global events (e.g., live sports, comedy specials, fan screenings) requiring strict seat and resource reservation.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart TD
     Producer[&quot;Studio Production Manager / Fan&quot;] --&gt; Zuul[&quot;Netflix Zuul 2 Gateway&quot;]
@@ -73,7 +73,7 @@
     
     BookingEngine --&gt; WorkflowEngine[&quot;Netflix Conductor (Saga Orchestration)&quot;]
     WorkflowEngine --&gt; NotificationSvc[&quot;Hermes Messaging Platform&quot;]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Redis Redlock for Soundstage Reservation</strong>:
 <ul>
@@ -90,7 +90,7 @@
 </ol>
 <hr />
 <h2 id="3-airbnb-the-reservation-state-machine--dual-phase-lock">3. Airbnb: The Reservation State Machine &amp; Dual-Phase Lock</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-2">The Architecture</h3>
 <p>Airbnb manages millions of unique listings where <strong>every home is one-of-a-kind</strong> (inventory count is strictly 1).</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart LR
     Guest[&quot;Airbnb Guest&quot;] --&gt; API[&quot;Airbnb API Gateway&quot;]
@@ -98,7 +98,7 @@
     ResEngine --&gt; MySQLShard[(&quot;Sharded MySQL (Optimistic Lock)&quot;)]
     ResEngine --&gt; Kafka[&quot;Kafka Event Stream&quot;]
     Kafka --&gt; HostNotif[&quot;Host Notification &amp; Sync&quot;]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-2">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Optimistic Locking with Strict State Transitions</strong>:
 <ul>

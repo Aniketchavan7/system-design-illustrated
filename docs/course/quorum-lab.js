@@ -31,20 +31,21 @@
 
     document.getElementById("q-overlap").textContent = overlap > 0
       ? `${overlap} node${overlap === 1 ? "" : "s"}`
-      : "0 (no overlap)";
+      : "0 nodes";
     document.getElementById("q-consistency").textContent = overlap > 0
-      ? "Strong quorum overlap"
-      : "Eventual / stale reads possible";
+      ? "Guaranteed overlap"
+      : "Overlap optional";
     document.getElementById("q-availability").textContent =
       `Writes ${writeOk ? "OK" : "Blocked"} · Reads ${readOk ? "OK" : "Blocked"}`;
 
     let msg = "";
     if (!writeOk || !readOk) {
-      msg = `With ${healthy} healthy replica${healthy === 1 ? "" : "s"}, strict quorum cannot satisfy ${!writeOk ? "W" : "R"} (CP behavior).`;
+      const blocked = !writeOk && !readOk ? "reads and writes" : !writeOk ? "writes" : "reads";
+      msg = `With ${healthy} reachable replicas, the system cannot complete ${blocked}.`;
     } else if (overlap <= 0) {
-      msg = "Reads and writes operate fast on local subsets, but reads may return stale versions until async repair catches up.";
+      msg = "A read can miss every replica that acknowledged the write and return a stale version.";
     } else {
-      msg = `Every read intersects at least ${overlap} replica holding the latest write, even with ${f} failed node${f === 1 ? "" : "s"}.`;
+      msg = `Each successful read contacts at least ${overlap} replica${overlap === 1 ? "" : "s"} from the write quorum.`;
     }
     document.getElementById("q-message").textContent = msg;
   }

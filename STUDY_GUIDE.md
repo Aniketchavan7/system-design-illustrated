@@ -77,7 +77,6 @@ Focus strictly on the concepts tested in 80%+ of senior system design interviews
 
 ---
 
-<a id="timed-mock-interviews"></a>
 ## ⏱️ The 45-Minute Timed Interview Framework
 
 In senior system design interviews, pacing determines whether you pass or fail. Use this structured 5-phase framework:

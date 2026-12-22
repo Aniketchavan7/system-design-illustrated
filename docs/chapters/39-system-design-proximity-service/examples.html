@@ -64,13 +64,13 @@
 </ol>
 <hr />
 <h2 id="2-google-google-maps--s2-geometry-library">2. Google: Google Maps &amp; S2 Geometry Library</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>Google Maps indexes hundreds of millions of businesses, roads, satellite tiles, and transit routes across the globe using the <strong>Google S2 Geometry Library</strong>.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart LR
     Browser[&quot;Google Maps Client&quot;] --&gt; S2Lookup[&quot;S2 Spatial Service&quot;]
     S2Lookup --&gt; Bigtable[(&quot;Bigtable (Keyed by 64-bit S2 Cell ID)&quot;)]
     Bigtable --&gt; PlacesResult[&quot;Hydrated Venues &amp; Geometry Tiles&quot;]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Hilbert Space-Filling Curve on a Cube</strong>:
 <ul>

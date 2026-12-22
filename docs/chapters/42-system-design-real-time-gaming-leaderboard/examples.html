@@ -64,7 +64,7 @@
 </ol>
 <hr />
 <h2 id="2-netflix-netflix-games-global-player-ranking--social-challenges">2. Netflix: Netflix Games Global Player Ranking &amp; Social Challenges</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>Netflix has expanded into mobile and cloud gaming, offering titles like <em>Stranger Things: 1984</em>, <em>Oxenfree</em>, and competitive multiplayer arcade games to over 260 million subscribers.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart TD
     GameClient[&quot;Netflix Game App (iOS / Android)&quot;] --&gt; Zuul[&quot;Netflix Zuul 2 Gateway&quot;]
@@ -75,7 +75,7 @@
     
     Kafka --&gt; Analytics[&quot;Netflix Keystone Streaming Analytics&quot;]
     Kafka --&gt; AuroraDB[(&quot;Amazon Aurora MySQL (Cold Storage)&quot;)]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Redis Cluster ZSET Partitioning</strong>:
 <ul>

@@ -158,7 +158,13 @@ def test_library(browser, base_url):
     page.get_by_role("button", name="Clear filters").click()
     expect(page.get_by_role("status")).to_have_text("45 of 45 topics")
 
-    page.get_by_role("searchbox", name="Search topics").fill("idempotency")
+    search = page.get_by_role("searchbox", name="Search topics")
+    search.fill("interview blueprint")
+    expect(page.get_by_role("status")).to_have_text("1 resource")
+    page.get_by_role("link", name="System Design Interview Blueprint", exact=False).click()
+    expect(page.locator('article a[href="../learn/capstone.html"]')).to_be_visible()
+    page.go_back()
+    search.fill("idempotency")
     expect(page.get_by_role("status")).to_have_text("1 of 45 topics")
     page.reload(wait_until="domcontentloaded")
     expect(page.get_by_role("searchbox", name="Search topics")).to_have_value("idempotency")
@@ -340,11 +346,16 @@ def test_new_labs(browser, base_url):
 
     open_page(page, base_url + "learn/quorum-lab.html")
     expect(page.locator("#q-overlap")).to_have_text("1 node")
-    expect(page.locator("#q-consistency")).to_have_text("Strong quorum overlap")
+    expect(page.locator("#q-consistency")).to_have_text("Guaranteed overlap")
     f_slider = page.locator("#q-f")
     f_slider.press("ArrowRight")
     f_slider.press("ArrowRight")
-    expect(page.locator("#q-availability")).to_contain_text("Blocked")
+    expect(page.locator("#q-availability")).to_have_text("Writes Blocked \u00b7 Reads Blocked")
+    expect(page.locator("#q-message")).to_contain_text("reads and writes")
+    page.locator("#q-w").press("Home")
+    page.locator("#q-r").press("Home")
+    expect(page.locator("#q-overlap")).to_have_text("0 nodes")
+    expect(page.locator("#q-message")).to_contain_text("stale version")
     assert not errors, errors
     page.close()
 
@@ -380,6 +391,22 @@ def test_flashcards_app(browser, base_url):
 
     open_page(page, base_url + "flashcards.html")
     assert page.evaluate("document.documentElement.getAttribute('data-theme')") == "paper"
+    page.locator("#btn-review").click()
+    page.reload()
+    page.locator('[data-status="review"]').click()
+    expect(page.locator("#progress-text")).to_have_text("Card 1 of 1")
+    page.locator("#btn-master").click()
+    expect(page.locator("#progress-text")).to_have_text("0 matching cards")
+    expect(page.locator("#link-readme")).to_be_hidden()
+    page.locator('[data-status="mastered"]').click()
+    expect(page.locator("#progress-text")).to_have_text("Card 1 of 1")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("#btn-reset").click()
+    expect(page.locator("#progress-text")).to_have_text("0 matching cards")
+    page.add_init_script("Storage.prototype.setItem = () => { throw new Error('blocked'); };")
+    page.reload()
+    page.locator("#btn-master").click()
+    expect(page.locator("#save-notice")).to_contain_text("Could not save")
     assert not errors, errors
     page.close()
 

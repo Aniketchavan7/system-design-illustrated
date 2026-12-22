@@ -53,6 +53,8 @@ LESSONS = (
 )
 
 GUIDES = (
+    Guide("interview-blueprint", "System Design Interview Blueprint",
+          "Practice a four-step interview with worked prompts.", "INTERVIEW_BLUEPRINT.md"),
     Guide("cheatsheet", "Back-of-the-Envelope Master Cheat Sheet",
           "Powers of 2, hardware latency budget, QPS sizing formulas, and availability nines.",
           "CHEATSHEET.md"),
@@ -447,6 +449,8 @@ def resolve_site_link(source_posix_path, href, folders, prefix):
     joined = normpath(str(parent / unquote(url.path)))
     frag = f"#{url.fragment}" if url.fragment else ""
 
+    if joined.startswith("docs/") and joined.endswith(".html"):
+        return f"{prefix}{joined.removeprefix('docs/')}{frag}"
     if joined in GUIDE_MAP:
         return f"{prefix}{GUIDE_MAP[joined]}{frag}"
 
@@ -466,6 +470,7 @@ def render_reader_article(source_posix_path, md_text, folders, prefix):
     md = MarkdownIt("commonmark", {"html": True}).enable("table")
     processed = convert_tex_to_html(md_text)
     tokens = md.parse(processed)
+    heading_ids = set()
     has_mermaid = False
     for index, token in enumerate(tokens):
         if token.type == "fence" and token.info.strip() == "mermaid":
@@ -475,6 +480,13 @@ def render_reader_article(source_posix_path, md_text, folders, prefix):
             continue
         if token.type == "heading_open":
             slug = re.sub(r"[^\w -]", "", tokens[index + 1].content.lower()).strip().replace(" ", "-")
+            base = slug or "section"
+            slug = base
+            suffix = 1
+            while slug in heading_ids:
+                slug = f"{base}-{suffix}"
+                suffix += 1
+            heading_ids.add(slug)
             token.attrSet("id", slug)
         for child in token.children or ():
             if child.type == "link_open":

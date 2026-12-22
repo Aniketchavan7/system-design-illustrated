@@ -419,6 +419,7 @@ def render_flashcard_html(cards, *, in_docs):
       <span id="progress-text">Card 1 of {total}</span>
       <span id="progress-percentage">0/{total} Mastered (0%)</span>
     </div>
+    <p id="save-notice" role="status"></p>
     <div class="progress-track">
       <div id="progress-fill" class="progress-fill"></div>
     </div>

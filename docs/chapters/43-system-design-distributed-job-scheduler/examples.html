@@ -66,7 +66,7 @@
 </ol>
 <hr />
 <h2 id="2-netflix-meson--conductor-workflow-orchestration">2. Netflix: Meson &amp; Conductor Workflow Orchestration</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>Netflix processes billions of asynchronous tasks daily: encoding 4K video files, training machine learning recommendation algorithms, and processing subscriber billing renewals. Netflix built <strong>Meson</strong> and open-sourced <strong>Netflix Conductor</strong> to orchestrate these distributed workflows.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart TD
     ClientSvc[&quot;Client Microservices&quot;] --&gt; Zuul[&quot;Netflix Zuul Gateway&quot;]
@@ -80,7 +80,7 @@
     ConductorServer --&gt;|&quot;Dispatch Work&quot;| WorkerPool[&quot;Distributed Worker Fleet (EC2 / Titus Containers)&quot;]
     WorkerPool --&gt;|&quot;Long-Poll Tasks&quot;| ConductorServer
     WorkerPool --&gt;|&quot;Ack &amp; Heartbeat&quot;| ConductorServer</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>State Machine Directed Acyclic Graph (DAG)</strong>:
 <ul>

@@ -76,7 +76,7 @@
 </ol>
 <hr />
 <h2 id="2-netflix-the-personalized-homepage--dynamic-row-generation">2. Netflix: The Personalized Homepage &amp; Dynamic Row Generation</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>When a subscriber opens Netflix, the homepage is an intelligent feed composed of personalized horizontal rows (<em>&quot;Continue Watching&quot;</em>, <em>&quot;Top 10 in your Country&quot;</em>, <em>&quot;Trending Now&quot;</em>, <em>&quot;Because you watched Stranger Things&quot;</em>).</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart TD
     Subscriber[&quot;Subscriber App (Smart TV / Mobile)&quot;] --&gt; Zuul[&quot;Netflix Zuul Gateway&quot;]
@@ -91,7 +91,7 @@
     
     EVCache --&gt; HomeFeedSvc
     HomeFeedSvc --&gt; Subscriber</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Two-Tier Ranking (Row &amp; Title Ranking)</strong>:
 <ul>
@@ -112,7 +112,7 @@
 </ol>
 <hr />
 <h2 id="3-twitter--x-timelines-at-scale--the-snowflake-id-pipeline">3. Twitter / X: Timelines at Scale &amp; The Snowflake ID Pipeline</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-2">The Architecture</h3>
 <p>Twitter was the earliest pioneer of the Fan-out on Write pipeline. Handling over 500 million tweets per day with a median fanout of hundreds of followers, Twitter developed dedicated services for timeline generation (<strong>Timeline Service</strong> and <strong>Fanout Service</strong>).</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart TD
     User[&quot;Twitter User&quot;] --&gt;|&quot;POST /tweet&quot;| Tweeter[&quot;Tweeter Ingress Service&quot;]
@@ -131,7 +131,7 @@
     HomeTimelineSvc --&gt; CelebStore
     HomeTimelineSvc --&gt; Mixer[&quot;Timeline Mixer (K-Way Merge &amp; Ranking)&quot;]
     Mixer --&gt; ReturnTimeline[&quot;Hydrated Feed (IDs + Cache)&quot;]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-2">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>The Earlybird In-Memory Search &amp; Feed Cache</strong>:
 <ul>

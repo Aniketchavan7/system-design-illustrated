@@ -74,7 +74,7 @@
 </ul>
 <hr />
 <h2 id="deep-dive-2-how-netflix-uses-rate-limiting-zuul-adaptive-concurrency-limits">🎬 Deep Dive 2: How Netflix Uses Rate Limiting (Zuul Adaptive Concurrency Limits)</h2>
-<h3 id="1-production-context--scale">1. Production Context &amp; Scale</h3>
+<h3 id="1-production-context--scale-1">1. Production Context &amp; Scale</h3>
 <ul>
 <li><strong>System</strong>: Netflix <strong>Zuul Edge Rate Limiter</strong> and the <code>concurrency-limits</code> library.</li>
 <li><strong>Scale</strong>: Over 100 billion edge requests daily; peak loads exceeding 2+ million concurrent connections.</li>
@@ -113,7 +113,7 @@
 </ol>
 <hr />
 <h2 id="deep-dive-3-how-cloudflare-implements-line-rate-drops-ebpf--xdp">🛡️ Deep Dive 3: How Cloudflare Implements Line-Rate Drops (eBPF &amp; XDP)</h2>
-<h3 id="1-production-context--scale">1. Production Context &amp; Scale</h3>
+<h3 id="1-production-context--scale-2">1. Production Context &amp; Scale</h3>
 <ul>
 <li>Handles over <strong>55 million HTTP requests per second</strong> across 330+ cities worldwide.</li>
 <li>Mitigates multi-terabit volumetric DDoS attacks at line rate.</li>
@@ -130,7 +130,7 @@
 </ul>
 <hr />
 <h2 id="deep-dive-4-how-stripe-uses-atomic-redis-sliding-windows">💳 Deep Dive 4: How Stripe Uses Atomic Redis Sliding Windows</h2>
-<h3 id="1-production-context--scale">1. Production Context &amp; Scale</h3>
+<h3 id="1-production-context--scale-3">1. Production Context &amp; Scale</h3>
 <ul>
 <li>Millions of payment API transactions daily across thousands of merchants.</li>
 <li>Multi-tier defense: Request Limiter, Concurrency Limiter, Usage Limiter, and Fraud Limiter.</li>

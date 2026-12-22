@@ -71,7 +71,7 @@
 </ol>
 <hr />
 <h2 id="2-netflix-title-search--fuzzy-actor-typeahead">2. Netflix: Title Search &amp; Fuzzy Actor Typeahead</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>Netflix subscribers search for movie titles, actors, directors, and genres across smart TVs, game consoles, and mobile apps. Because typing with a TV remote is clumsy, Netflix's typeahead emphasizes <strong>Fuzzy Matching</strong> and <strong>Instant Video Artwork Previews</strong>.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart LR
     SmartTV[&quot;Smart TV App (Remote Typing)&quot;] --&gt; Zuul[&quot;Netflix Zuul Gateway&quot;]
@@ -79,7 +79,7 @@
     SearchSvc --&gt; ElasticCluster[(&quot;Elasticsearch In-Memory Cluster&quot;)]
     ElasticCluster --&gt; Enricher[&quot;Artwork &amp; Video Metadata Hydrator&quot;]
     Enricher --&gt; SmartTV</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Edge N-Gram Tokenization</strong>:
 <ul>

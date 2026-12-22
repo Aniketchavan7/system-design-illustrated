@@ -18,12 +18,25 @@
   // Review status and theme storage
   const STORAGE_KEY = 'sys_design_flashcards_state_v1';
   const THEME_KEY = 'sys_design_flashcards_theme_v1';
+  const saveNotice = document.getElementById('save-notice');
+
+  function readCardStates() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw === null) return {};
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
+      throw new Error('Invalid flashcard progress');
+    }
+    return Object.fromEntries(Object.entries(saved).filter(
+      ([, value]) => value === 'mastered' || value === 'review'
+    ));
+  }
+
   let cardStates = {};
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) cardStates = JSON.parse(saved);
-  } catch (e) {
-    console.warn('LocalStorage unavailable:', e);
+    cardStates = readCardStates();
+  } catch {
+    saveNotice.textContent = 'Could not read saved flashcard progress.';
   }
 
   // Active Filters
@@ -164,18 +177,18 @@
   // 3. Storage & Theme Helpers
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cardStates));
-    } catch (e) {}
+      const snapshot = JSON.stringify(cardStates);
+      localStorage.setItem(STORAGE_KEY, snapshot);
+      if (localStorage.getItem(STORAGE_KEY) !== snapshot) throw new Error('Save failed');
+      saveNotice.textContent = '';
+    } catch {
+      saveNotice.textContent = 'Could not save flashcard progress. Changes are available only on this page.';
+    }
     updateProgress();
   }
 
   function getCardStatus(cardId) {
     return cardStates[cardId] || 'unseen';
-  }
-
-  function setCardStatus(cardId, status) {
-    cardStates[cardId] = status;
-    saveState();
   }
 
   function applyTheme(theme) {
@@ -220,7 +233,7 @@
   const repoBase = 'https://github.com/Aniketchavan7/system-design-illustrated/blob/main/';
 
   // 5. Filtering & Searching
-  function applyFilters() {
+  function applyFilters(preferredId, fallbackIndex = 0) {
     filteredCards = cards.filter(card => {
       if (activeCategory !== 'all' && card.category_id !== activeCategory) {
         return false;
@@ -230,7 +243,7 @@
         return false;
       }
       if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
+        const q = searchQuery.trim().toLowerCase();
         const searchable = (
           card.title + ' ' +
           card.eli5 + ' ' +
@@ -246,7 +259,8 @@
       return true;
     });
 
-    currentIndex = 0;
+    const preferred = filteredCards.findIndex(card => card.id === preferredId);
+    currentIndex = preferred >= 0 ? preferred : Math.max(0, Math.min(fallbackIndex, filteredCards.length - 1));
     isFlipped = false;
     renderCard();
     updateProgress();
@@ -254,12 +268,15 @@
 
   // 6. Rendering
   function renderCard() {
-    if (dom.card.classList.contains('flipped')) {
-      dom.card.classList.remove('flipped');
-      isFlipped = false;
-    }
+    isFlipped = false;
+    dom.card.classList.remove('flipped');
+    dom.card.querySelector('.card-front').inert = false;
+    dom.card.querySelector('.card-back').inert = true;
+    for (const face of dom.card.querySelectorAll('.card-face')) face.scrollTop = 0;
+    dom.card.querySelector('.card-front .card-footer').hidden = filteredCards.length === 0;
 
     if (filteredCards.length === 0) {
+      dom.progressText.textContent = '0 matching cards';
       dom.cardTitleFront.textContent = 'No matching cards found';
       dom.cardEli5.innerHTML = '<p>Try adjusting your search query or switching filters to view all 45 system design modules.</p>';
       dom.cardAnalogy.innerHTML = '<p>Use the category chips above or clear the search input to reset the deck.</p>';
@@ -339,6 +356,8 @@
     if (filteredCards.length === 0) return;
     isFlipped = !isFlipped;
     dom.card.classList.toggle('flipped', isFlipped);
+    dom.card.querySelector('.card-front').inert = isFlipped;
+    dom.card.querySelector('.card-back').inert = !isFlipped;
   }
 
   function nextCard() {
@@ -355,25 +374,28 @@
     }
   }
 
-  function markMastered() {
-    if (filteredCards.length === 0) return;
+  function markCard(status) {
     const card = filteredCards[currentIndex];
-    setCardStatus(card.id, 'mastered');
-    renderCard();
-    if (currentIndex < filteredCards.length - 1) {
-      setTimeout(nextCard, 200);
+    if (!card) return;
+    cardStates[card.id] = status;
+    saveState();
+    if (activeStatus !== 'all' && activeStatus !== status) {
+      applyFilters(undefined, currentIndex);
+    } else {
+      currentIndex = Math.min(currentIndex + 1, filteredCards.length - 1);
+      renderCard();
     }
   }
 
-  function markReview() {
-    if (filteredCards.length === 0) return;
-    const card = filteredCards[currentIndex];
-    setCardStatus(card.id, 'review');
-    renderCard();
-    if (currentIndex < filteredCards.length - 1) {
-      setTimeout(nextCard, 200);
+  window.addEventListener('storage', event => {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    try {
+      cardStates = readCardStates();
+      applyFilters(filteredCards[currentIndex]?.id, currentIndex);
+    } catch {
+      saveNotice.textContent = 'Could not read saved flashcard progress.';
     }
-  }
+  });
 
   function shuffleDeck() {
     isShuffled = !isShuffled;
@@ -398,7 +420,7 @@
     if (confirm('Reset all mastery and review progress?')) {
       cardStates = {};
       saveState();
-      renderCard();
+      applyFilters();
     }
   }
 
@@ -438,12 +460,12 @@
 
   dom.btnMaster.addEventListener('click', (e) => {
     e.stopPropagation();
-    markMastered();
+    markCard('mastered');
   });
 
   dom.btnReview.addEventListener('click', (e) => {
     e.stopPropagation();
-    markReview();
+    markCard('review');
   });
 
   dom.btnShuffle.addEventListener('click', shuffleDeck);
@@ -474,7 +496,9 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (document.activeElement === dom.searchInput) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.code === 'Space' && e.target.closest('button, a')) return;
 
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') {
       e.preventDefault();
@@ -487,10 +511,10 @@
       prevCard();
     } else if (e.code === 'Digit1' || e.code === 'KeyM') {
       e.preventDefault();
-      markMastered();
+      markCard('mastered');
     } else if (e.code === 'Digit2' || e.code === 'KeyR') {
       e.preventDefault();
-      markReview();
+      markCard('review');
     } else if (e.code === 'KeyS') {
       e.preventDefault();
       shuffleDeck();

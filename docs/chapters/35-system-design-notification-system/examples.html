@@ -68,14 +68,14 @@
 </ol>
 <hr />
 <h2 id="2-google-firebase-cloud-messaging-fcm--google-alert-infrastructure">2. Google: Firebase Cloud Messaging (FCM) &amp; Google Alert Infrastructure</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>Google's <strong>Firebase Cloud Messaging (FCM)</strong> powers push notification infrastructure for millions of mobile and web applications worldwide, sending hundreds of billions of messages per day.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart LR
     AppServer[&quot;App Server / Backend&quot;] --&gt;|&quot;HTTP v1 API / OAuth 2.0&quot;| FCMEndpoint[&quot;FCM Ingress Edge (BFE)&quot;]
     FCMEndpoint --&gt; MessageRouter[&quot;FCM Router &amp; Fanout Engine&quot;]
     MessageRouter --&gt; ConnectionServer[&quot;Google Play Services Connection Servers&quot;]
     ConnectionServer ==&gt;|&quot;Persistent TLS Keep-Alive Socket&quot;| AndroidPhone[&quot;Android Devices (Play Services)&quot;]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Single Persistent TCP Connection (Google Play Services)</strong>:
 <ul>
