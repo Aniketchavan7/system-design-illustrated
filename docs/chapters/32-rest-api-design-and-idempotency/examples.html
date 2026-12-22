@@ -53,13 +53,13 @@
 </ol>
 <hr />
 <h2 id="2-google-cloud-api-design--grpc-http-transcoding">2. Google: Cloud API Design &amp; gRPC-HTTP Transcoding</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>Google's public services—including Google Cloud Platform (GCP), Google Maps, and YouTube—handle trillions of API calls daily. Google standardizes API design across the entire company using the <strong>Google API Design Guide</strong> and <strong>gRPC Transcoding</strong>.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart LR
     Browser[&quot;Web Browser / HTTP Client&quot;] --&gt;|&quot;REST JSON over HTTP/1.1 or HTTP/2&quot;| ESP[&quot;Google Cloud Endpoints / Envoy&quot;]
     ESP --&gt;|&quot;gRPC Transcoding (HTTP -&gt; Protobuf)&quot;| InternalRPC[&quot;Internal gRPC Microservices&quot;]
     InternalRPC --&gt;|&quot;Spanner RPC&quot;| Spanner[(&quot;Google Cloud Spanner&quot;)]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>AIP Standards (API Improvement Proposals)</strong>: Google enforces strict naming conventions across all APIs:
 <ul>
@@ -78,7 +78,7 @@
 </ol>
 <hr />
 <h2 id="3-netflix-zuul-gateway--distributed-chaos-retries">3. Netflix: Zuul Gateway &amp; Distributed Chaos Retries</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-2">The Architecture</h3>
 <p>Netflix's streaming ecosystem spans thousands of heterogeneous client devices (Smart TVs, gaming consoles, Apple iOS, Android, Roku) that communicate with hundreds of backend microservices via <strong>Zuul API Gateway</strong>.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart TD
     SmartTV[&quot;Smart TV / Roku Client&quot;] --&gt;|&quot;POST /playback/session (Session Token)&quot;| Zuul[&quot;Netflix Zuul 2 Gateway (Netty Async)&quot;]
@@ -87,7 +87,7 @@
     FilterChain --&gt; IdemCheck[&quot;Idempotency Filter (EVCache / Memcached)&quot;]
     IdemCheck --&gt;|&quot;Route Request&quot;| PlaybackSvc[&quot;Playback Orchestration Service&quot;]
     PlaybackSvc --&gt;|&quot;Asynchronous Event&quot;| Kafka[&quot;Kafka Event Bus&quot;]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-2">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Network Chaos Resilience</strong>: Netflix's Chaos Monkey routinely terminates backend instances and drops TCP packets. If a Smart TV client fails to receive a playback session response due to an injected network partition, the Netflix client library automatically retries the request with exponential backoff and jitter using the original session handshake key.</li>
 <li><strong>EVCache Deduplication</strong>: The Zuul gateway uses Netflix's globally distributed Memcached architecture (<strong>EVCache</strong>) to detect and eliminate duplicate playback session initializations within milliseconds.</li>

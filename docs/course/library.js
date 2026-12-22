@@ -16,6 +16,11 @@
       text: normalize(row.dataset.search),
     })),
   }));
+  const resources = document.querySelector("[data-resources]");
+  const resourceRows = [...resources.querySelectorAll("li")].map(element => ({
+    element,
+    text: normalize([...element.querySelectorAll("span")].map(span => span.textContent).join(" ")),
+  }));
   const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
 
   function render(updateUrl = true) {
@@ -33,7 +38,19 @@
       shown += groupCount;
     }
     count.textContent = `${shown} of ${total} topics`;
-    empty.hidden = shown !== 0;
+    let matchingResources = 0;
+    const includeResources = !category.value || category.value === "resources";
+    for (const row of resourceRows) {
+      row.element.hidden = !includeResources || !words.every(word => row.text.includes(word));
+      if (!row.element.hidden) matchingResources += 1;
+    }
+    resources.hidden = matchingResources === 0;
+    if (matchingResources && (words.length || category.value)) {
+      const label = matchingResources === 1 ? "resource" : "resources";
+      const summary = `${matchingResources} ${label}`;
+      count.textContent = shown ? `${count.textContent} and ${summary}` : summary;
+    }
+    empty.hidden = shown + matchingResources !== 0;
 
     if (updateUrl && window.location.protocol !== "file:") {
       const url = new URL(window.location.href);

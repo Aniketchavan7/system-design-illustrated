@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice a four-step interview with worked prompts.">
+  <title>System Design Interview Blueprint | System Design Illustrated</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@700&family=Radio+Canada:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../course/course.css">
+
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header container">
+    <a class="wordmark" href="../" aria-label="System Design Illustrated home">System Design <span>Illustrated</span></a>
+    <nav aria-label="Main navigation">
+      <a href="../#lessons">Lessons</a>
+      <a href="../library.html">Library</a>
+      <a href="../learn/simulator.html">Simulator</a>
+      <a href="../flashcards.html">Flashcards</a>
+    </nav>
+  </header>
+  <main id="main" class="container chapter-reader"><nav class="chapter-actions" aria-label="Guide links"><a href="../library.html">Topic library</a> · <a href="../">Trail Notes course</a> · <a href="../flashcards.html">Flashcards</a></nav><article><h1 id="how-anyone-can-pass-a-system-design-interview">How Anyone Can Pass a System Design Interview</h1>
+<blockquote>
+<p><strong>You do not need to memorize 50 distributed systems papers to pass a system design interview.</strong> Every interview tests the same handful of practical engineering habits: asking calm questions, drawing a simple picture first, estimating rough numbers cleanly, fixing the main bottleneck, and naming one honest trade-off.</p>
+</blockquote>
+<hr />
+<h2 id="1-the-calm-4-step-blueprint-works-for-every-question">1. The Calm 4-Step Blueprint (Works for Every Question)</h2>
+<p>Whether the interviewer asks you to design <strong>TinyURL</strong>, <strong>Instagram</strong>, <strong>WhatsApp</strong>, <strong>Uber</strong>, or a <strong>Payment System</strong>, follow these four steps in order:</p>
+<figure class="chapter-diagram"><pre class="mermaid">flowchart LR
+    S1[&quot;1. Clarify &amp; Pick Numbers&lt;br/&gt;(Min 0–5)&quot;] --&gt; S2[&quot;2. Draw the Simple Pipe&lt;br/&gt;(Min 5–15)&quot;]
+    S2 --&gt; S3[&quot;3. Fix the 1 Big Bottleneck&lt;br/&gt;(Min 15–30)&quot;]
+    S3 --&gt; S4[&quot;4. Fail Safe &amp; Trade-offs&lt;br/&gt;(Min 30–45)&quot;]</pre></figure>
+<h3 id="step-1--clarify-scope--do-easy-mental-math-first-5-minutes">Step 1 · Clarify Scope &amp; Do Easy Mental Math (First 5 Minutes)</h3>
+<p>Never jump straight into databases. Ask three calm questions:</p>
+<ol>
+<li><strong>&quot;What are the 2–3 core features we care about today?&quot;</strong> <em>(Example: creating short links and redirecting; skip analytics dashboards unless asked.)</em></li>
+<li><strong>&quot;Roughly how many daily active users, and is this mostly reads or writes?&quot;</strong></li>
+<li><strong>&quot;Does anything break if a user waits 500 ms or sees data that is 5 seconds old?&quot;</strong></li>
+</ol>
+<p>Then use this <strong>two-line mental math shortcut</strong> (no calculator required):</p>
+<ul>
+<li><strong>Average QPS</strong>: Take daily requests and drop five zeros (<code>requests_per_day / 100,000</code>).<br />
+<em>1,000,000 requests/day ≈ 10 QPS (actually 11.6). 100,000,000/day ≈ 1,000 QPS (actually 1,157).</em></li>
+<li><strong>Peak QPS</strong>: Multiply Average QPS by <strong>2</strong> (or <strong>3</strong> for bursty apps like notifications/ticket drops).</li>
+<li><strong>Daily Storage</strong>: Multiply daily new records by <strong>1 KB</strong> (text/metadata) or <strong>1 MB</strong> (photos).</li>
+</ul>
+<h3 id="step-2--draw-the-universal-5-box-architecture-minutes-515">Step 2 · Draw the Universal 5-Box Architecture (Minutes 5–15)</h3>
+<p>Start with a clean box-and-arrow picture everyone agrees on before adding fancy tools:</p>
+<pre><code>[ Browser / Phone ] ──▶ [ CDN / Load Balancer ] ──▶ [ Stateless App Servers ]
+                                                               │
+                                         ┌─────────────────────┴─────────────────────┐
+                                         ▼                                           ▼
+                                  [ Redis Cache ]                         [ Primary Database ]
+                                  (fast hot reads)                        (durable source of truth)
+</code></pre>
+<p>Walk your finger along the line out loud for both <strong>Write Path</strong> (<em>&quot;User posts → App writes to DB&quot;</em>) and <strong>Read Path</strong> (<em>&quot;User refreshes → App checks Cache first, falls back to DB&quot;</em>).</p>
+<h3 id="step-3--spot--fix-the-1-biggest-bottleneck-minutes-1530">Step 3 · Spot &amp; Fix the 1 Biggest Bottleneck (Minutes 15–30)</h3>
+<p>Use this simple <strong>Pattern Matcher Table</strong> when the interviewer asks <em>&quot;What happens at 100× scale?&quot;</em>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">When you hear this problem...</th>
+<th style="text-align:left">Add this building block...</th>
+<th style="text-align:left">Simple reason to say out loud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>&quot;90%+ reads, same popular items&quot;</strong></td>
+<td style="text-align:left"><strong>Redis Cache + CDN</strong></td>
+<td style="text-align:left">Keeps slow disk databases from answering the same query repeatedly.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>&quot;One database runs out of disk or write speed&quot;</strong></td>
+<td style="text-align:left"><strong>Sharding (Consistent Hashing)</strong></td>
+<td style="text-align:left">Splits keys across multiple machines so no single disk bottlenecks everything.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>&quot;Traffic comes in huge sudden bursts&quot;</strong></td>
+<td style="text-align:left"><strong>Message Queue (Kafka / RabbitMQ)</strong></td>
+<td style="text-align:left">Absorbs the spike in a buffer and lets background workers drain it steadily.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>&quot;Network drops could charge a card twice&quot;</strong></td>
+<td style="text-align:left"><strong>Idempotency Key + Unique Ledger</strong></td>
+<td style="text-align:left">Safely ignores duplicate retries by checking a saved <code>request_id</code>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>&quot;Users worldwide wait 300 ms across oceans&quot;</strong></td>
+<td style="text-align:left"><strong>CDN + Read Replicas + Multi-Region</strong></td>
+<td style="text-align:left">Puts static files and read copies close to the user; keeps writes fenced safely.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>&quot;One celebrity post stalls every fan's feed&quot;</strong></td>
+<td style="text-align:left"><strong>Hybrid Push/Pull Fan-out</strong></td>
+<td style="text-align:left">Push fast to normal users; fetch celebrity posts only when readers open feeds.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>&quot;Millions of concurrent clicks overwhelm DB&quot;</strong></td>
+<td style="text-align:left"><strong>Rate Limiter (Token Bucket)</strong></td>
+<td style="text-align:left">Rejects abusive/bot traffic at the edge with <code>429 Too Many Requests</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="step-4--handle-failures--name-honest-trade-offs-minutes-3045">Step 4 · Handle Failures &amp; Name Honest Trade-offs (Minutes 30–45)</h3>
+<p>You pass senior-level bars cleanly when you volunteer what happens when things break:</p>
+<ul>
+<li><strong>What if the cache dies?</strong> Put a cap/queue or fallback capacity in front of the DB so the database isn't crushed by a stampede.</li>
+<li><strong>What if a web server dies?</strong> Load balancers remove it via health checks, and stateless servers mean no user sessions are lost.</li>
+<li><strong>What if two databases disagree during a network cut?</strong> State the honest CAP/PACELC choice: either protect correctness by rejecting conflicting writes (<strong>CP</strong>, e.g. payments/bookings) or stay online and merge later (<strong>AP</strong>, e.g. feeds/views).</li>
+</ul>
+<hr />
+<h2 id="2-plain-english-glossary-of-the-only-15-buzzwords-you-need">2. Plain-English Glossary of the Only 15 Buzzwords You Need</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Term</th>
+<th style="text-align:left">Plain-English Meaning</th>
+<th style="text-align:left">What to say in an interview</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>DNS</strong></td>
+<td style="text-align:left">The internet's phonebook translating names to IPs.</td>
+<td style="text-align:left"><em>&quot;Cached DNS lowers lookup latency, though old answers stick until TTL expires.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Load Balancer</strong></td>
+<td style="text-align:left">Traffic cop splitting requests across healthy servers.</td>
+<td style="text-align:left"><em>&quot;Health checks pull failing nodes out, and stateless servers let us add capacity easily.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Reverse Proxy / API Gateway</strong></td>
+<td style="text-align:left">Front reception desk checking auth, SSL, and rate limits.</td>
+<td style="text-align:left"><em>&quot;Offloads TLS, JWT validation, and routing so core services stay focused.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Cache-Aside</strong></td>
+<td style="text-align:left">Check fast memory first; if absent, fetch DB and save in memory.</td>
+<td style="text-align:left"><em>&quot;Cuts read latency from ~15 ms on disk to &lt;1 ms in RAM for hot 80/20 keys.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TTL &amp; Jitter</strong></td>
+<td style="text-align:left">Cache expiration clock plus random ±seconds so items don't all expire at once.</td>
+<td style="text-align:left"><em>&quot;Random jitter avoids synchronized thundering-herd cache misses.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CDN</strong></td>
+<td style="text-align:left">Local mini-warehouses caching videos and images near users' cities.</td>
+<td style="text-align:left"><em>&quot;Serves static assets from nearby edge PoPs in &lt;20 ms instead of crossing oceans.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Sharding / Partitioning</strong></td>
+<td style="text-align:left">Slicing a giant database alphabetically or by key across many servers.</td>
+<td style="text-align:left"><em>&quot;Pick a partition key like <code>user_id</code> or <code>tenant_id</code> that spreads writes evenly without hot spots.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Consistent Hashing</strong></td>
+<td style="text-align:left">Placing servers on a clock-face ring so adding a machine moves minimal keys.</td>
+<td style="text-align:left"><em>&quot;Only ~<code>1/(N+1)</code> keys relocate on resize instead of ~90% with <code>hash % N</code>.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Replication (Sync vs Async)</strong></td>
+<td style="text-align:left">Copying writes to standby machines (<code>Sync</code> waits; <code>Async</code> replies immediately).</td>
+<td style="text-align:left"><em>&quot;Async keeps writes fast; Sync protects zero data loss across zone failures.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Quorum (<code>W + R &gt; N</code>)</strong></td>
+<td style="text-align:left">Requiring write votes + read votes to overlap at least one updated server.</td>
+<td style="text-align:left"><em>&quot;Ensures reads intersect the newest committed replica without locking every node.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Message Queue</strong></td>
+<td style="text-align:left">A waiting room separating fast user clicks from slower background work.</td>
+<td style="text-align:left"><em>&quot;Decouples spikes from workers and provides a retry buffer via dead-letter queues.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Idempotency Key</strong></td>
+<td style="text-align:left">A receipt ID proving <em>&quot;run this payment once even if sent three times.&quot;</em></td>
+<td style="text-align:left"><em>&quot;Clients attach a UUID key so network retries safely replay the saved response.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Rate Limiter</strong></td>
+<td style="text-align:left">Nightclub bouncer capping requests per user/IP per second.</td>
+<td style="text-align:left"><em>&quot;Token bucket lets brief legitimate bursts through while capping sustained abuse.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Circuit Breaker</strong></td>
+<td style="text-align:left">Trip-switch cutting off calls to a broken downstream dependency immediately.</td>
+<td style="text-align:left"><em>&quot;Fails fast in &lt;1 ms instead of letting hanging threads freeze the whole app.&quot;</em></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RTO &amp; RPO</strong></td>
+<td style="text-align:left"><strong>RTO</strong> = max downtime allowed; <strong>RPO</strong> = max minutes of lost data allowed.</td>
+<td style="text-align:left"><em>&quot;Sets explicit business recovery targets before designing failover.&quot;</em></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-ready-to-use-mental-scripts-for-top-interview-questions">3. Ready-to-Use Mental Scripts for Top Interview Questions</h2>
+<ol>
+<li><strong>URL Shortener</strong> → 7 Base62 characters (<code>62^7 ≈ 3.5T</code> URLs), Cache-Aside in Redis for hot 20% links, <code>301</code> (browser-cached, lower load) vs <code>302</code> (hits your server for click analytics).</li>
+<li><strong>Rate Limiter</strong> → Edge API gateway using Redis atomic Lua <strong>Token Bucket</strong> / <strong>Sliding Window Counter</strong>; fail-open vs fail-closed decision stated explicitly.</li>
+<li><strong>Notification System</strong> → Split <strong>High-Priority</strong> (OTPs, receipts) from <strong>Bulk Marketing</strong> into separate queues; check user opt-out preferences before sending; exponential backoff + Dead-Letter Queue.</li>
+<li><strong>News Feed</strong> → <strong>Hybrid Fan-out</strong>: Push pre-built Redis timelines for normal authors (<code>&lt;10k</code> followers) and Pull-merge celebrity posts (<code>&gt;1M</code> followers) at read time.</li>
+<li><strong>Payment / Wallet System</strong> → Client <strong>Idempotency-Key</strong>, immutable <strong>double-entry ledger</strong> (<code>Credits == Debits</code>), async webhooks, and nightly reconciliation files.</li>
+<li><strong>Real-Time Chat</strong> → Persistent <strong>WebSockets</strong> to stateful chat gateways; <strong>Snowflake 64-bit time-ordered IDs</strong>; async push delivery for offline phones.</li>
+<li><strong>Hotel / Ticket Reservation</strong> → Short-TTL <strong>temporary holds</strong> (10–15 min) + <strong>optimistic version column (<code>WHERE version = v</code>)</strong> or pessimistic row lock so two buyers never claim the last item.</li>
+<li><strong>Nearby Places / Uber</strong> → Map <code>(lat, lng)</code> to grid cells (<strong>GeoHash</strong> / <strong>Uber H3 hexagons</strong> / <strong>QuadTree</strong>), keep live locations in RAM, always query center + 8 neighbor cells for boundaries.</li>
+</ol>
+<hr />
+<p><strong>Next step:</strong> Open the interactive <a href="../learn/capstone.html">Capstone Interview Scenarios</a>, browse the <a href="../guides/study-guide.html">Guided Study Plan</a>, practice the <a href="../flashcards.html">Top 12 Must-Know Flashcards</a>, or keep exact math formulas handy in the <a href="../guides/cheatsheet.html">Cheat Sheet</a>.</p>
+</article></main>
+  <footer class="course-footer container">
+    <a href="../#lessons">All lessons</a>
+    <a href="../library.html">Topic library</a>
+    <a href="../guides/cheatsheet.html">Cheat sheet</a>
+    <a href="../guides/contributing.html">Contribute</a>
+    <a href="https://github.com/Aniketchavan7/system-design-illustrated">Source on GitHub</a>
+  </footer>
+  <script type="module">
+    if (document.querySelector('.mermaid')) {
+      import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
+        .then((mod) => {
+          mod.default.initialize({ startOnLoad: false, theme: 'neutral' });
+          return mod.default.run({ querySelector: '.mermaid' });
+        })
+        .catch(() => {});
+    }
+  </script>
+</body>
+</html>

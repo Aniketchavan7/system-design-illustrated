@@ -64,14 +64,14 @@
 </ol>
 <hr />
 <h2 id="2-google-google-drive--colossus-distributed-file-system">2. Google: Google Drive &amp; Colossus Distributed File System</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>Google Drive integrates with Google Docs, Sheets, Gmail, and Android backups, serving over <strong>1 billion users</strong>.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart LR
     DriveClient[&quot;Google Drive Client&quot;] --&gt; GFE[&quot;Google Front End (GFE)&quot;]
     GFE --&gt; DriveBackend[&quot;Drive Backend Orchestrator&quot;]
     DriveBackend --&gt; Spanner[(&quot;Google Cloud Spanner (Global Metadata)&quot;)]
     DriveBackend --&gt; Colossus[(&quot;Colossus (Google File System 2)&quot;)]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>Colossus Storage Engine</strong>:
 <ul>

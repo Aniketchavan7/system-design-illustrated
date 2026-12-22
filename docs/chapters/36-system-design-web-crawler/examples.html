@@ -66,7 +66,7 @@
 </ol>
 <hr />
 <h2 id="2-internet-archive-the-wayback-machine--heritrix-crawler">2. Internet Archive: The Wayback Machine &amp; Heritrix Crawler</h2>
-<h3 id="the-architecture">The Architecture</h3>
+<h3 id="the-architecture-1">The Architecture</h3>
 <p>The Internet Archive has preserved over <strong>800 billion web pages</strong> since 1996 using its open-source distributed crawler, <strong>Heritrix</strong>.</p>
 <figure class="chapter-diagram"><pre class="mermaid">flowchart LR
     Heritrix[&quot;Heritrix Distributed Crawler&quot;] --&gt; Frontier[&quot;BDB-backed URL Frontier&quot;]
@@ -74,7 +74,7 @@
     Politeness --&gt; StreamDownload[&quot;Raw HTTP Stream Downloader&quot;]
     StreamDownload --&gt; WARC[&quot;WARC Archive File Generator (ISO 28500)&quot;]
     WARC --&gt; Petabox[(&quot;Petabox Storage Clusters&quot;)]</pre></figure>
-<h3 id="key-technical-mechanisms">Key Technical Mechanisms</h3>
+<h3 id="key-technical-mechanisms-1">Key Technical Mechanisms</h3>
 <ol>
 <li><strong>WARC (Web ARChive) File Format</strong>:
 <ul>

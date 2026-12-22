@@ -1,6 +1,8 @@
 import os
 import re
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 import pytest
 from tests.conftest import REPO_ROOT, get_module_folders
 
@@ -144,3 +146,39 @@ def test_markdown_has_no_unexpected_control_characters():
                     f"U+{ord(match[0]):04X}"
                 )
     assert not findings, "\n".join(findings)
+
+
+class SitePage(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+        self.path = path
+        self.feed(path.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        anchor = attributes.get("id")
+        if anchor:
+            assert anchor not in self.ids, f"Duplicate ID {anchor} in {self.path}"
+            self.ids.add(anchor)
+        for key in ("href", "src"):
+            if attributes.get(key):
+                self.links.append(attributes[key])
+
+
+def test_published_site_links():
+    site = Path(REPO_ROOT) / "docs"
+    pages = {path.resolve(): SitePage(path) for path in site.rglob("*.html")}
+    for path, page in pages.items():
+        for link in page.links:
+            url = urlsplit(link)
+            if url.scheme or url.netloc:
+                continue
+            target = (path.parent / unquote(url.path)).resolve() if url.path else path
+            if target.is_dir():
+                target /= "index.html"
+            assert target.is_relative_to(site.resolve()) and target.is_file(), (path, link)
+            if url.fragment and target in pages:
+                assert unquote(url.fragment) in pages[target].ids, (path, link)
